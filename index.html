@@ -1228,17 +1228,23 @@ function findInPantry(name, unit){
   const term = usableLookupTerm(n);
   if(!term) return null;
 
+  // En parentes med kommatecken är en ingredienslista, inte en del av namnet:
+  // "avokado" ska inte träffa "Kycklingsallad (kyckling, edamame, avokado …)".
+  // En parentes utan komma är ett alias och räknas: "(knäckebröd)", "(mini hönökaka)".
+  // Bland flera träffar vinner det kortaste namnet.
+  const core = p => p.name.replace(/\([^)]*,[^)]*\)/g, ' ');
+  const shortest = arr => arr.sort((a,b) => nameWords(core(a)).length - nameWords(core(b)).length)[0];
+  const pick = pred => shortest(state.pantry.filter(p => pred(p) && byUnit(p)))
+                    || shortest(state.pantry.filter(pred));
+
   // 2. Söktermen finns som hela ord i biblioteksnamnet
   //    ("grekisk yoghurt" → "Arla Grekisk Yoghurt")
-  const contains = state.pantry.find(p => wordRunMatch(p.name, term) && byUnit(p))
-                || state.pantry.find(p => wordRunMatch(p.name, term));
+  const contains = pick(p => wordRunMatch(core(p), term));
   if(contains) return contains;
 
   // 3. Biblioteksnamnet finns som hela ord i söktermen
   //    ("200 g Arla Grekisk Yoghurt" → "Arla Grekisk Yoghurt")
-  const contained = state.pantry.find(p =>
-    nameWords(p.name).length >= 2 && wordRunMatch(term, p.name) && byUnit(p))
-    || state.pantry.find(p => nameWords(p.name).length >= 2 && wordRunMatch(term, p.name));
+  const contained = pick(p => nameWords(core(p)).length >= 2 && wordRunMatch(term, core(p)));
   if(contained) return contained;
 
   // 4. Samma ord i annan ordning, eller ihopskrivet
@@ -1247,8 +1253,7 @@ function findInPantry(name, unit){
   const qWords = term.split(' ').filter(w => w.length >= 3);
   if(qWords.length >= 2){
     const compact = s => nameWords(s).join('');
-    const hit = state.pantry.filter(p => qWords.every(w => compact(p.name).includes(w)))
-      .sort((a,b) => nameWords(a.name).length - nameWords(b.name).length)[0];
+    const hit = shortest(state.pantry.filter(p => qWords.every(w => compact(core(p)).includes(w))));
     if(hit) return hit;
   }
   return null;
