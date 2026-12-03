@@ -1000,10 +1000,13 @@ window.onerror = function(msg, src, line, col, err){
 
 /* Versionsnummer — ökas med 1 vid varje publicering (och en rad läggs i CHANGELOG).
    Syns i sidhuvudet så att man ser om sidan är cachad. */
-const APP_VERSION = 41;
+const APP_VERSION = 42;
 function versionLabel(){ return `v${APP_VERSION}`; }
 /* "Nytt" i Inställningar. Nyaste först; lägg till en rad vid varje publicering. */
 const CHANGELOG = [
+  ['2026-12-03', [
+    'Biblioteket: ingredienslistor inom parentes räknas inte som namn — "avokado" hittar inte längre lunchsalladen'
+  ]],
   ['2026-11-08', [
     'Veckovyn: staplar per dag mot jämvikt (dagens är blek tills dagen är slut)',
     'Dagvyn: veckan mot planen och jämvikt — tryck för att se vad som krävs resten av veckan'
