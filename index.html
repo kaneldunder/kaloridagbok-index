@@ -1383,7 +1383,7 @@ function pantryPartialLookup(text){
   if(whole && entryCoversText(raw, whole.entry)){
     known.push(whole);
   } else {
-    const parts = raw.split(/\s*(?:,|\boch\b|\bmed\b|\+|&)\s*/i).map(x=>x.trim()).filter(Boolean);
+    const parts = raw.split(/\s*(?:(?<!\d),|,(?!\d)|\boch\b|\bmed\b|\+|&)\s*/i).map(x=>x.trim()).filter(Boolean);
     if(!parts.length) return null;
     for(const part of parts){
       const hit = lookupPart(part);
@@ -1410,7 +1410,7 @@ function pantryPartialLookup(text){
 }
 
 function pantryLookupFromText(text){
-  const parts = (text||'').split(/\s*(?:,|\boch\b|\bmed\b|\+|&)\s*/i).map(x=>x.trim()).filter(Boolean);
+  const parts = (text||'').split(/\s*(?:(?<!\d),|,(?!\d)|\boch\b|\bmed\b|\+|&)\s*/i).map(x=>x.trim()).filter(Boolean);
   if(!parts.length) return null;
   const items = [];
   for(const part of parts){
@@ -1543,7 +1543,7 @@ function stripAmount(seg){
     .trim();
 }
 function textSegments(text){
-  return String(text || '').split(/\s+med\s+|\s+och\s+|\s*,\s*|\s+\+\s+/i)
+  return String(text || '').split(/\s+med\s+|\s+och\s+|\s*(?:(?<!\d),|,(?!\d))\s*|\s+\+\s+/i)
     .map(stripAmount).filter(Boolean);
 }
 function nameTokens(t){
@@ -1605,7 +1605,7 @@ function titleFromParts(comps){
 function isCleanFreeText(name, comps){
   if(!comps || !comps.length || !name) return false;
   if(/[.()]/.test(name.replace(/\d[.,]\d/g, ''))) return false;      // meningar och parenteser = egen text
-  const raw = String(name).split(/\s+med\s+|\s+och\s+|\s*,\s*|\s+\+\s+/i).filter(x => x.trim());
+  const raw = String(name).split(/\s+med\s+|\s+och\s+|\s*(?:(?<!\d),|,(?!\d))\s*|\s+\+\s+/i).filter(x => x.trim());
   if(raw.length !== comps.length) return false;
   if(!raw.every(x => /^\s*\d+(?:[.,]\d+)?\s*(?:g|gram|st|styck)\s+\S/i.test(x))) return false;
   const used = new Set();
@@ -6149,7 +6149,7 @@ function foodCategory(name){
 
 const FOOD_CAT_COLORS = { kott:'#e34948', mejeri:'#2a78d6', spannmal:'#eb6834', gronsak:'#008300', frukt:'#1baf7a', fett:'#eda100', sott:'#e87ba4', alkohol:'#6250d6', blandat:'#a9a49a' };
 function splitFoodText(s){
-  return String(s||'').split(/\s*(?:,|\.\s|\boch\b|\bmed\b|\bsamt\b|\+|&|;)\s*/i).map(x => x.trim()).filter(Boolean);
+  return String(s||'').split(/\s*(?:(?<!\d),|,(?!\d)|\.\s|\boch\b|\bmed\b|\bsamt\b|\+|&|;)\s*/i).map(x => x.trim()).filter(Boolean);
 }
 function entryCategoryKcal(f){
   const kc = Number(f.kcal) || 0, out = {};
